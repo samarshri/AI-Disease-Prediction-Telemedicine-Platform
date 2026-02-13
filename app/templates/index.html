@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center" style="padding: 4rem 0;">
+    <h1 style="font-size: 3rem; margin-bottom: 1rem; color: var(--primary);">AI-Powered Healthcare</h1>
+    <p style="font-size: 1.25rem; color: var(--text-light); max-width: 600px; margin: 0 auto 2rem;">
+        Advanced disease prediction and seamless telemedicine consultations at your fingertips.
+    </p>
+    <div>
+        <a href="/register" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">Get Started</a>
+        <a href="/login" class="btn btn-outline" style="padding: 1rem 2rem; font-size: 1.1rem; margin-left: 1rem;">Log
+            In</a>
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-top: 4rem;">
+    <div class="card animate">
+        <h3>🤖 Disease Prediction</h3>
+        <p style="margin-top: 0.5rem; color: var(--text-light);">
+            Describe your symptoms in plain English and let our AI engine analyze potential conditions with high
+            accuracy.
+        </p>
+    </div>
+    <div class="card animate" style="animation-delay: 0.2s;">
+        <h3>👨‍⚕️ Telemedicine</h3>
+        <p style="margin-top: 0.5rem; color: var(--text-light);">
+            Connect with certified doctors, schedule appointments, and manage your medical records securely.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid grid-2">
+    <!-- Prediction Section -->
+    <section>
+        <div class="card animate">
+            <h3 style="margin-bottom: 1rem; color: var(--primary);">🩺 Symptom Checker</h3>
+            <form id="predictionForm">
+                <div class="form-group">
+                    <label for="symptoms">Describe your symptoms</label>
+                    <textarea id="symptoms" name="description" rows="4"
+                        placeholder="e.g. I have a headache and running nose..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Analyze Symptoms</button>
+            </form>
+            <div id="predictionResult" class="hidden"
+                style="margin-top: 1.5rem; padding: 1rem; background: #ecfdf5; border-radius: var(--radius); border: 1px solid #10b981;">
+                <h4 style="color: #065f46;">Analysis Result</h4>
+                <p id="diseaseName" style="font-weight: bold; font-size: 1.1rem; margin: 0.5rem 0;"></p>
+                <p id="confidenceLevel" style="font-size: 0.9rem; color: #047857;"></p>
+                <div style="margin-top: 0.5rem;">
+                    <span style="font-size: 0.8rem; font-weight: bold; color: #047857;">Symptoms Detected:</span>
+                    <span id="detectedSymptoms" style="font-size: 0.8rem; color: #047857;"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Telemedicine Section -->
+    <section>
+        <div class="card animate" style="animation-delay: 0.1s;">
+            <h3 style="margin-bottom: 1rem; color: var(--primary);">📅 Appointments</h3>
+            <div id="appointmentsList">
+                <p style="color: var(--text-light); font-style: italic;">Loading appointments...</p>
+            </div>
+            <button class="btn btn-outline" style="margin-top: 1rem; width: 100%;"
+                onclick="alert('Feature coming soon: Book new appointment')">+ Book Appointment</button>
+        </div>
+    </section>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Check Auth
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!user || !user.id) window.location.href = '/login';
+
+    // Handle Prediction
+    document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+
+        const resultDiv = document.getElementById('predictionResult');
+        resultDiv.classList.add('hidden');
+
+        try {
+            const res = await fetch('/api/predict/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await res.json();
+            if (res.ok) {
+                document.getElementById('diseaseName').textContent = result.disease;
+                document.getElementById('confidenceLevel').textContent = `Confidence: ${(result.confidence * 100).toFixed(0)}%`;
+                document.getElementById('detectedSymptoms').textContent = result.symptoms_used.join(', ');
+                resultDiv.classList.remove('hidden');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Prediction failed to run.');
+        }
+    });
+
+    // Load Appointments
+    async function loadAppointments() {
+        try {
+            // Mocking user role for now as 'patient'
+            const res = await fetch(`/api/telemedicine/appointments/${user.id}?role=patient`);
+            const appointments = await res.json();
+
+            const listContainer = document.getElementById('appointmentsList');
+            listContainer.innerHTML = '';
+
+            if (appointments.length === 0) {
+                listContainer.innerHTML = '<p style="color: var(--text-light);">No upcoming appointments.</p>';
+                return;
+            }
+
+            appointments.forEach(app => {
+                const item = document.createElement('div');
+                item.style.padding = '0.75rem';
+                item.style.borderBottom = '1px solid #e2e8f0';
+                item.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong>${new Date(app.time).toLocaleDateString()}</strong>
+                    <span style="font-size: 0.8rem; padding: 0.2rem 0.5rem; background: #e0f2fe; color: #0369a1; border-radius: 99px;">${app.status}</span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--secondary); margin-top: 0.25rem;">${app.notes || 'No notes'}</p>
+            `;
+                listContainer.appendChild(item);
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    loadAppointments();
+</script>
+{% endblock %}
